@@ -73,7 +73,7 @@ That's the whole payload — no user id, no IP, no cookies, no fingerprint. We u
 | Tool | Purpose | Required args |
 |---|---|---|
 | `get_matches` | Live + recent matches | `sport` |
-| `get_match_detail` | Single match by slug | `sport`, `slug` |
+| `get_match_detail` | Single match by id or slug | `sport` + (`id` *or* `slug`) |
 | `get_team_schedule` | Team fixtures | `sport`, `slug` |
 | `get_standings` | League table | `sport`, `slug` |
 | `get_top_scorers` | Top scorers / assisters | `sport`, `slug` |

@@ -68,17 +68,32 @@ const TOOLS = [
   {
     name: "get_match_detail",
     description:
-      "Get detailed data for a single match by its slug (e.g. 'manchester-united-vs-liverpool'): score, status, timeline, lineups. Slugs come from get_matches results or match URLs on sportscore.com.",
+      "Get detailed data for a single match: score, status, timeline, lineups. " +
+      "Identify the match by EITHER `id` OR `slug`. Prefer `id` (the stable match id, " +
+      "e.g. 'k82rekhg37xyrep' — the last path segment of a match URL and the `id` field " +
+      "in these responses) to pin one exact meeting. A `slug` is shared by every season " +
+      "meeting of the same two teams and resolves to the most relevant one (live > today " +
+      "> most recent), so use `id` for a specific historical match. Slugs and ids come " +
+      "from get_matches results or match URLs on sportscore.com.",
     inputSchema: {
       type: "object",
       properties: {
         sport: sportSchema,
-        slug: { type: "string", description: "Match slug, e.g. 'manchester-united-vs-liverpool'." },
+        id: {
+          type: "string",
+          description:
+            "Exact match id (the stable pk, e.g. 'k82rekhg37xyrep'; the last segment of a match URL and the `id` field in responses). Returns that exact meeting. Provide this OR `slug` — `id` wins if both are given.",
+        },
+        slug: {
+          type: "string",
+          description:
+            "Match slug, e.g. 'manchester-united-vs-liverpool'. Shared across a fixture's season meetings; resolves to the most relevant one. Provide this OR `id`.",
+        },
       },
-      required: ["sport", "slug"],
+      required: ["sport"],
     },
     path: "/api/widget/match/",
-    paramMap: (args) => ({ sport: args.sport, slug: args.slug }),
+    paramMap: (args) => ({ sport: args.sport, id: args.id, slug: args.slug }),
   },
   {
     name: "get_team_schedule",
@@ -217,7 +232,7 @@ function attributionFooter() {
 // factoring them here keeps the two transports in lockstep.
 function createServer() {
   const server = new Server(
-    { name: "sportscore-mcp", version: "0.3.0" },
+    { name: "sportscore-mcp", version: "0.4.0" },
     { capabilities: { tools: {} } },
   );
 
@@ -354,7 +369,7 @@ async function sendInstallPing(transport) {
   try {
     const payload = {
       client: "sportscore-mcp",
-      version: "0.3.0",
+      version: "0.4.0",
       transport,
       host: process.platform,
       node: process.versions.node,
